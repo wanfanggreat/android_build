@@ -4222,7 +4222,10 @@ define build-vendorimage-target
           $(if $(BUILD_BROKEN_INCORRECT_PARTITION_IMAGES),,--input-directory-filter-file $(vendorimage_intermediates)/file_list.txt) \
           $(TARGET_OUT_VENDOR) $(vendorimage_intermediates)/vendor_image_info.txt \
           $(INSTALLED_VENDORIMAGE_TARGET) $(TARGET_OUT)
-  $(call assert-max-image-size,$(INSTALLED_VENDORIMAGE_TARGET) $(RECOVERY_FROM_BOOT_PATCH),$(BOARD_VENDORIMAGE_PARTITION_SIZE))
+  # Non-A/B OTA packages recovery under vendor, so count it against vendor size.
+  $(call assert-max-image-size,$(strip $(INSTALLED_VENDORIMAGE_TARGET) \
+      $(if $(filter true,$(TARGET_OTA_ALLOW_NON_AB)),$(RECOVERY_FROM_BOOT_PATCH))), \
+      $(BOARD_VENDORIMAGE_PARTITION_SIZE))
 endef
 
 $(eval $(call write-partition-file-list,$(vendorimage_intermediates)/file_list.txt,$(TARGET_OUT_VENDOR),$(INTERNAL_VENDORIMAGE_FILES)))
